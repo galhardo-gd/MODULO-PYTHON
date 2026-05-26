@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compra</title>
+</head>
+<body>
+    <label>Nome do Cliente</label>
+    <input id="nome">
+    <br>
+    <label>Nome do Produto</label>
+    <input id="produto">
+    <br>
+    <label>Quantidade</label>
+    <input id="qtd">
+    <button id="btn_add" onclick="adicionarCarrinho()">Adicionar</button>
+    <button id="btn_finalizar" onclick="finalizarCompra">Finalizar Compra</button>
+
+    
+</body>
+<script>
+    let carrinho = []
+
+    async function finalizarCompra(){
+        try{
+        const nomeCliente = document.getElementById("nome").value.trim()
+
+        if(nomeCliente == "" || carrinho.length == 0)
+        alert("É necessário preencher o nome e o carrinho ter algo dentro")
+    else{
+        const enviarDados = {
+            "nome": nomeCliente,
+            "carrinho": carrinho
+        }
+        const dadosJson = JSON.stringify(enviarDados)
+
+        const response = await fetch ("/processar_pedido", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: dadosJson
+        })
+
+        if(!response.ok)
+        alert("Ocorreu um erro na chamada da API")
+    else{
+        const dadosRetornados = await response.json()
+
+        alert(`cliente: ${dadosRetornados.cliente}/n Total:${dadosRetornados}`)
+        
+    }
+
+    }
+}catch{
+    alert("Ocorreu um erro GERAL")
+}
+       
+    function limparCampos(){
+       
+       document.getElementById("produto").value = ""
+       document.getElementById("qtd").value = ""
+}
+
+    function adicionarCarrinho(){
+        const nome_produto = document.getElementById("produto").value.trim()
+        const qtd = document.getElementById("qtd").value.trim()
+
+        if(nome_produto == "" || qtd == "")
+            alert("Preencher os campos NOME e QTD do produto")
+         else {
+            const produto = {
+                "produto": nome_produto,
+                "quantidade": qtd
+
+
+            }
+            carrinho.push(produto)
+            limparCamposProduto()
+
+        }
+    }
+
+}
+</script>
+</html>
